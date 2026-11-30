@@ -160,13 +160,13 @@
       hasErrors = true;
     }
 
-    // Validate USN (e.g. 1RN23CS042)
-    const usnRegex = /^1RN[0-9]{2}[A-Z]{2}[0-9]{3}$/i;
+    // Validate USN (e.g. 1IB25CS205 / 1RN23CS042)
+    const usnRegex = /^[1-4][A-Z0-9]{2}[0-9]{2}[A-Z]{2}[0-9]{3}$/i;
     if (!usn) {
       showInputError("reg-usn", "USN is required.");
       hasErrors = true;
     } else if (!usnRegex.test(usn) && usn.length !== 10) {
-      showInputError("reg-usn", "Please enter a valid 10-character USN (e.g. 1RN23CS042).");
+      showInputError("reg-usn", "Please enter a valid 10-character USN (e.g. 1IB25CS205).");
       hasErrors = true;
     }
 

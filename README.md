@@ -70,7 +70,7 @@ Unlike generic tech-event landing pages, the design is inspired by vintage Benga
 ### 1. Participant Registration (Public Form)
 Students register directly via the handcrafted newspaper bag panel:
 - **Full Name** (text)
-- **USN** (formatted & validated, e.g. `1RN23CS042`)
+- **USN** (formatted & validated, e.g. `1IB25CS205`)
 - **Department** (text)
 - **Semester** (dropdown: 1, 3, 5, 7)
 - **Email Address** (email format)
