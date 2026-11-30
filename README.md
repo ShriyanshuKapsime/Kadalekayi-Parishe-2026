@@ -9,7 +9,7 @@
 
 ---
 
-## 🥜 Overview
+##  Overview
 
 **Plastic-Free Kadalekayi Parishe 2026** is a responsive, art-directed single-page cultural campaign website built for **RNSIT MUNSoc**. The campaign mobilizes campus students to replace single-use plastic carry bags at Bengaluru's historic Basavanagudi Kadalekayi Parishe with durable, handmade newspaper bags distributed directly to groundnut farmers and street vendors.
 
@@ -21,7 +21,7 @@
 
 ---
 
-## 🎨 Cultural Art Direction & Design
+##  Cultural Art Direction & Design
 
 Unlike generic tech-event landing pages, the design is inspired by vintage Bengaluru cultural handbills, Kannada newspaper gazettes, and natural materials:
 
@@ -41,7 +41,7 @@ Unlike generic tech-event landing pages, the design is inspired by vintage Benga
 
 ---
 
-## 📁 Repository Structure
+##  Repository Structure
 
 ```
 .
@@ -65,7 +65,7 @@ Unlike generic tech-event landing pages, the design is inspired by vintage Benga
 
 ---
 
-## 📋 Registration & Verification
+##  Registration & Verification
 
 ### 1. Participant Registration (Public Form)
 Students register directly via the handcrafted newspaper bag panel:
@@ -86,7 +86,7 @@ During the physical event at the quadrangle, volunteers access the photo booth v
 
 ---
 
-## ⚙️ Google Sheets Backend Setup
+##  Google Sheets Backend Setup
 
 1. Open [Google Sheets](https://sheets.new) and create a sheet named `Plastic-Free Kadalekayi Parishe 2026 Data`.
 2. Go to **Extensions > Apps Script**.
@@ -99,7 +99,7 @@ During the physical event at the quadrangle, volunteers access the photo booth v
 
 ---
 
-## 🚀 Running Locally
+##  Running Locally
 
 You can serve the static website with any local HTTP server:
 
@@ -115,7 +115,7 @@ Open **[http://localhost:8085](http://localhost:8085)** in any browser.
 
 ---
 
-## 🌿 Credits & Host
+##  Credits & Host
 
 Hosted with pride by **RNSIT MUNSoc** (Model United Nations Society, R.N.S. Institute of Technology, Bengaluru).  
 *Dedicated to keeping Bengaluru's oldest fair green, sustainable, and plastic-free.*
