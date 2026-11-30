@@ -139,6 +139,15 @@
       e.preventDefault();
       await handleRegistrationSubmit();
     });
+
+    // Track CTA button clicks via Vercel Web Analytics
+    document.querySelectorAll(".btn-register, .nav-link-cta").forEach(btn => {
+      btn.addEventListener("click", () => {
+        trackEvent("CTA_Register_Click", {
+          location: btn.classList.contains("nav-link-cta") ? "navbar" : "hero"
+        });
+      });
+    });
   }
 
   async function handleRegistrationSubmit() {
@@ -232,6 +241,12 @@
       if (response.status === "success") {
         saveStoredUSN(CONFIG.STORAGE_KEYS.REGISTERED_USNS, usn);
 
+        // Vercel Web Analytics Custom Event
+        trackEvent("Registration_Success", {
+          department: department,
+          semester: semester
+        });
+
         document.getElementById("success-reg-name").textContent = fullName;
         document.getElementById("success-reg-usn").textContent = usn;
 
@@ -296,6 +311,7 @@
     if (!boothOverlay) return;
     boothOverlay.removeAttribute("hidden");
     document.body.style.overflow = "hidden";
+    trackEvent("PhotoBooth_Opened");
   }
 
   function closeBoothModal() {
@@ -383,6 +399,9 @@
       const response = await sendToBackend(payload);
       if (response.status === "success") {
         saveStoredUSN(CONFIG.STORAGE_KEYS.SUBMITTED_USNS, usn);
+        trackEvent("Bags_Verified_Success", {
+          bagCount: bagCount
+        });
         formBooth.setAttribute("hidden", "true");
         boothSuccessView.removeAttribute("hidden");
       } else {
@@ -490,6 +509,21 @@
       }
     } catch (e) {
       console.warn("localStorage quota exceeded", e);
+    }
+  }
+
+  // --- 5. VERCEL WEB ANALYTICS HELPER ---
+  function trackEvent(name, data) {
+    try {
+      if (typeof window !== "undefined" && typeof window.va === "function") {
+        if (data) {
+          window.va("event", { name: name, data: data });
+        } else {
+          window.va("event", { name: name });
+        }
+      }
+    } catch (err) {
+      console.debug("Analytics event error:", err);
     }
   }
 

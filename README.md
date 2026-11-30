@@ -115,6 +115,27 @@ Open **[http://localhost:8085](http://localhost:8085)** in any browser.
 
 ---
 
+##  Vercel Web Analytics & Deployment
+
+This project includes native, zero-build **Vercel Web Analytics** integration ready for deployment.
+
+### 1. Enabling on Vercel Dashboard
+1. Go to your project dashboard on [vercel.com](https://vercel.com).
+2. Open the **Analytics** tab in the top navigation bar.
+3. Click **Enable** (Web Analytics is free on Hobby and Pro plans).
+4. Deploy or push changes to `main` — Vercel will immediately start aggregating traffic!
+
+### 2. Built-in Analytics Features
+- **Official Edge Snippet:** Located in `<head>` of `index.html` via `/_vercel/insights/script.js`.
+- **Zero Build Step:** Operates on standard HTML5/JS without requiring npm packages or complex bundling.
+- **Custom Event Tracking (`window.va`):**
+  - `CTA_Register_Click`: Logged whenever visitors tap "Register" in the navigation bar or Hero section.
+  - `Registration_Success`: Triggered on valid registration, capturing metadata (`department`, `semester`).
+  - `PhotoBooth_Opened`: Triggered when the venue QR code or route opens the bag verification booth.
+  - `Bags_Verified_Success`: Triggered on volunteer verification, recording verified bag counts.
+
+---
+
 ##  Credits & Host
 
 Hosted with pride by **RNSIT MUNSoc** (Model United Nations Society, R.N.S. Institute of Technology, Bengaluru).  
