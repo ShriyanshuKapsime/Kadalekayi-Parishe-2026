@@ -68,13 +68,14 @@
 
     initRegistration();
     initPhotoBooth();
+    initGuidelinesModal();
     checkUrlRoute();
     initInteractivePeanuts();
   });
 
   // --- 0. INTERACTIVE VIBRATING PEANUTS (MOUSE & TOUCH RESPONSIVE) ---
   function initInteractivePeanuts() {
-    const peanuts = document.querySelectorAll(".peanut-component");
+    const peanuts = document.querySelectorAll(".peanut-component:not(.peanut-trigger-icon)");
 
     peanuts.forEach(peanut => {
       // Click / Tap listener
@@ -179,9 +180,9 @@
       hasErrors = true;
     }
 
-    // Validate Department (normal input)
+    // Validate Branch / Department
     if (!department || department.length < 2) {
-      showInputError("reg-dept", "Please enter your department.");
+      showInputError("reg-dept", "Please select your branch.");
       hasErrors = true;
     }
 
@@ -413,6 +414,69 @@
     } finally {
       setButtonLoading(submitBoothBtn, false);
     }
+  }
+
+  // --- 2B. PEANUT POPUP MODALS (FULL GUIDELINES & AICTE ACTIVITY POINTS) ---
+  function initGuidelinesModal() {
+    setupPeanutModal("btn-open-guidelines", "btn-close-guidelines", "guidelines-overlay", "Guidelines_Opened");
+    setupPeanutModal("btn-open-aicte", "btn-close-aicte", "aicte-overlay", "AICTE_Info_Opened");
+  }
+
+  function setupPeanutModal(openBtnId, closeBtnId, overlayId, analyticsEvent) {
+    const openBtn = document.getElementById(openBtnId);
+    const closeBtn = document.getElementById(closeBtnId);
+    const overlay = document.getElementById(overlayId);
+
+    if (!openBtn || !closeBtn || !overlay) return;
+
+    const triggerPeanut = openBtn.querySelector(".peanut-trigger-icon");
+
+    const openModal = () => {
+      if (triggerPeanut) {
+        triggerPeanut.classList.add("is-vibrating");
+        spawnPeanutParticle(triggerPeanut);
+      }
+      try {
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          navigator.vibrate([25, 25, 25]);
+        }
+      } catch (err) { /* ignore */ }
+
+      setTimeout(() => {
+        if (triggerPeanut) triggerPeanut.classList.remove("is-vibrating");
+        overlay.removeAttribute("hidden");
+        document.body.style.overflow = "hidden";
+        if (analyticsEvent) trackEvent(analyticsEvent);
+      }, 220);
+    };
+
+    const closeModal = () => {
+      closeBtn.classList.add("is-vibrating");
+      try {
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          navigator.vibrate(20);
+        }
+      } catch (err) { /* ignore */ }
+
+      setTimeout(() => {
+        closeBtn.classList.remove("is-vibrating");
+        overlay.setAttribute("hidden", "true");
+        document.body.style.overflow = "";
+      }, 180);
+    };
+
+    openBtn.addEventListener("click", openModal);
+    closeBtn.addEventListener("click", closeModal);
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !overlay.hasAttribute("hidden")) {
+        closeModal();
+      }
+    });
   }
 
   // --- 3. BACKEND API CLIENT ---
