@@ -983,11 +983,33 @@
 
               <!-- 3. Captured / Uploaded Photo Preview -->
               <div class="geotag-preview-box" id="dropzone-preview" hidden>
-                <img id="booth-preview-img" src="" alt="Geotagged submission photo preview" class="booth-preview-thumb-lg">
+                <img id="booth-preview-img" src="" alt="Geotagged submission photo preview" class="booth-preview-thumb-lg"
+                  title="Tap to preview large">
                 <div class="preview-meta-col">
                   <span id="booth-filename" class="preview-filename">photo.jpg</span>
                   <span id="booth-geotag-meta" class="preview-geotag-meta">Ready to submit</span>
-                  <button type="button" class="btn-retake-photo" id="btn-retake-photo">Retake / Change</button>
+                  <div class="preview-actions-row">
+                    <button type="button" class="btn-preview-chip" id="btn-preview-large">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 3h6v6" />
+                        <path d="M9 21H3v-6" />
+                        <path d="M21 3l-7 7" />
+                        <path d="M3 21l7-7" />
+                      </svg>
+                      <span>Preview</span>
+                    </button>
+                    <button type="button" class="btn-preview-chip btn-download-chip" id="btn-download-photo">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                      </svg>
+                      <span>Download</span>
+                    </button>
+                    <button type="button" class="btn-retake-photo" id="btn-retake-photo">Retake</button>
+                  </div>
                 </div>
               </div>
 
@@ -1012,6 +1034,28 @@
           </div>
           <h3>Submission Saved!</h3>
           <p>Thank you! Your bag count and geotag photo have been saved for manual verification by RNSIT MUNSoc.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- LARGE PHOTO PREVIEW & DOWNLOAD LIGHTBOX                           -->
+    <!-- ================================================================= -->
+    <section class="photo-lightbox-backdrop" id="photo-lightbox-overlay" role="dialog" aria-modal="true"
+      aria-label="Large photo preview" hidden>
+      <div class="photo-lightbox-box">
+        <img id="lightbox-preview-img" src="" alt="Full-size geotagged photo preview" class="lightbox-img">
+        <div class="lightbox-actions">
+          <button type="button" class="btn-lightbox-download" id="btn-download-lightbox">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Download Photo</span>
+          </button>
+          <button type="button" class="btn-lightbox-close" id="btn-close-lightbox">Close Preview</button>
         </div>
       </div>
     </section>

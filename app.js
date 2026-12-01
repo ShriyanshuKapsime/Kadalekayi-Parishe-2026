@@ -52,6 +52,7 @@
   let photoPickerRow, geotagCamBox, geotagVideo, camGpsDot, camGpsStatus;
   let camLiveMapImg, camLiveTitle, camLiveStreet, camLiveCoords, camLiveTime;
   let btnOpenCam, btnFlipCam, btnCaptureCam, btnCloseCam, btnRetakePhoto;
+  let photoLightboxOverlay, lightboxPreviewImg, btnPreviewLarge, btnDownloadPhoto, btnDownloadLightbox, btnCloseLightbox;
 
   document.addEventListener("DOMContentLoaded", () => {
     // Registration elements
@@ -102,6 +103,12 @@
     btnCaptureCam = document.getElementById("btn-capture-geotag");
     btnCloseCam = document.getElementById("btn-close-cam");
     btnRetakePhoto = document.getElementById("btn-retake-photo");
+    photoLightboxOverlay = document.getElementById("photo-lightbox-overlay");
+    lightboxPreviewImg = document.getElementById("lightbox-preview-img");
+    btnPreviewLarge = document.getElementById("btn-preview-large");
+    btnDownloadPhoto = document.getElementById("btn-download-photo");
+    btnDownloadLightbox = document.getElementById("btn-download-lightbox");
+    btnCloseLightbox = document.getElementById("btn-close-lightbox");
 
     initRegistration();
     initPhotoBooth();
@@ -340,7 +347,12 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !boothOverlay.hasAttribute("hidden")) {
+      if (e.key !== "Escape") return;
+      if (photoLightboxOverlay && !photoLightboxOverlay.hasAttribute("hidden")) {
+        closePhotoLightbox();
+        return;
+      }
+      if (!boothOverlay.hasAttribute("hidden")) {
         closeBoothModal();
       }
     });
@@ -361,6 +373,18 @@
     if (btnCloseCam) btnCloseCam.addEventListener("click", cancelGeotagCamera);
     if (btnRetakePhoto) btnRetakePhoto.addEventListener("click", resetPhotoSelection);
 
+    // Large photo preview & download controls
+    if (boothPreviewImg) boothPreviewImg.addEventListener("click", openPhotoLightbox);
+    if (btnPreviewLarge) btnPreviewLarge.addEventListener("click", openPhotoLightbox);
+    if (btnDownloadPhoto) btnDownloadPhoto.addEventListener("click", triggerPhotoDownload);
+    if (btnDownloadLightbox) btnDownloadLightbox.addEventListener("click", triggerPhotoDownload);
+    if (btnCloseLightbox) btnCloseLightbox.addEventListener("click", closePhotoLightbox);
+    if (photoLightboxOverlay) {
+      photoLightboxOverlay.addEventListener("click", (e) => {
+        if (e.target === photoLightboxOverlay) closePhotoLightbox();
+      });
+    }
+
     formBooth.addEventListener("submit", async (e) => {
       e.preventDefault();
       await handleBoothSubmit();
@@ -376,6 +400,7 @@
 
   function closeBoothModal() {
     if (!boothOverlay) return;
+    closePhotoLightbox();
     stopGeotagCamera();
     boothOverlay.setAttribute("hidden", "true");
     document.body.style.overflow = "";
@@ -904,7 +929,32 @@
     if (dropzonePreview) dropzonePreview.removeAttribute("hidden");
   }
 
+  function openPhotoLightbox() {
+    if (!photoLightboxOverlay || !lightboxPreviewImg || !boothPhotoBase64) return;
+    lightboxPreviewImg.src = boothPhotoBase64;
+    photoLightboxOverlay.removeAttribute("hidden");
+    trackEvent("Photo_Lightbox_Opened");
+  }
+
+  function closePhotoLightbox() {
+    if (!photoLightboxOverlay) return;
+    photoLightboxOverlay.setAttribute("hidden", "true");
+    if (lightboxPreviewImg) lightboxPreviewImg.src = "";
+  }
+
+  function triggerPhotoDownload() {
+    if (!boothPhotoBase64) return;
+    const link = document.createElement("a");
+    link.href = boothPhotoBase64;
+    link.download = boothPhotoName || "Kadalekayi_Parishe_Geotag.jpg";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    trackEvent("Photo_Downloaded");
+  }
+
   function resetPhotoSelection() {
+    closePhotoLightbox();
     stopGeotagCamera();
     boothPhotoBase64 = null;
     boothPhotoName = "";

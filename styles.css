@@ -2679,6 +2679,7 @@ a {
   border-radius: 3px;
   border: 1px solid #C4B298;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .preview-meta-col {
@@ -2707,18 +2708,137 @@ a {
   white-space: nowrap;
 }
 
+.preview-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.22rem;
+}
+
+.btn-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  background: #F4EAD8;
+  border: 1px solid #C4B298;
+  border-radius: 3px;
+  padding: 0.2rem 0.48rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #4A2810;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-preview-chip:hover {
+  background: #EAE0CA;
+  border-color: var(--color-peanut);
+}
+
+.btn-download-chip {
+  background: #EBF3ED;
+  border-color: #2E653E;
+  color: #1A472A;
+}
+
+.btn-download-chip:hover {
+  background: #DCECDF;
+}
+
 .btn-retake-photo {
-  align-self: flex-start;
   background: none;
   border: none;
-  padding: 0;
-  margin-top: 0.1rem;
+  padding: 0.15rem 0.2rem;
   font-family: var(--font-sans);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--color-terracotta);
   text-decoration: underline;
   cursor: pointer;
+}
+
+/* Large Photo Preview & Download Lightbox */
+.photo-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 14, 10, 0.88);
+  backdrop-filter: blur(4px);
+  z-index: 1150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.photo-lightbox-backdrop:not([hidden]) {
+  display: flex;
+}
+
+.photo-lightbox-box {
+  background: #1F1B16;
+  border: 1.5px solid #874D25;
+  border-radius: 6px;
+  padding: 0.75rem;
+  max-width: min(94vw, 760px);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+  animation: modalCrackOpen 0.2s ease-out;
+}
+
+.lightbox-img {
+  width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  border-radius: 3px;
+  background: #120F0C;
+  display: block;
+}
+
+.lightbox-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.btn-lightbox-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--color-green);
+  color: #FFFFFF;
+  border: 1px solid #355C43;
+  border-radius: 3px;
+  padding: 0.5rem 0.95rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-lightbox-download:hover {
+  background: var(--color-green-hover);
+}
+
+.btn-lightbox-close {
+  background: #F4EAD8;
+  color: #4A2810;
+  border: 1px solid #B8A385;
+  border-radius: 3px;
+  padding: 0.5rem 0.95rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-lightbox-close:hover {
+  background: #FAF6EE;
 }
 
 @media (max-width: 600px) {
