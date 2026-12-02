@@ -381,6 +381,9 @@ function handleBagSubmission(data) {
 
   const todayBagsEntry = todayLabel + ": " + bagCount + " bags";
   let totalBags = bagCount;
+  let targetRowNumber = -1;
+  let finalPhotoText = "[" + todayLabel + "] " + fileUrl;
+  let finalGeotagText = "[" + todayLabel + "] " + geotagLocation;
 
   if (existingRowNumber !== -1 && existingRowValues) {
     // Way 2: Update existing student row cleanly with separate per-date bag counts & all day photos
@@ -395,8 +398,8 @@ function handleBagSubmission(data) {
     totalBags = prevBags + bagCount;
     const baseBreakdown = prevBreakdown || (prevBags > 0 ? (prevDateLabel + ": " + prevBags + " bags") : "");
     const updatedBreakdown = baseBreakdown ? (baseBreakdown + "\n" + todayBagsEntry) : todayBagsEntry;
-    const updatedPhotos = appendDateTaggedEntry(prevPhoto, prevDateLabel, todayLabel, fileUrl);
-    const updatedGeotags = appendDateTaggedEntry(prevGeotag, prevDateLabel, todayLabel, geotagLocation);
+    finalPhotoText = appendDateTaggedEntry(prevPhoto, prevDateLabel, todayLabel, fileUrl);
+    finalGeotagText = appendDateTaggedEntry(prevGeotag, prevDateLabel, todayLabel, geotagLocation);
     const updatedHeard = prevHeard && heardFrom && prevHeard.indexOf(heardFrom) === -1
       ? (prevHeard + "; " + heardFrom)
       : (prevHeard || heardFrom);
@@ -409,8 +412,8 @@ function handleBagSubmission(data) {
       "Email": email,
       "Bags Made": totalBags,
       "Daily Breakdown": updatedBreakdown,
-      "Photo Drive Link": updatedPhotos,
-      "Geotag": updatedGeotags,
+      "Photo Drive Link": finalPhotoText,
+      "Geotag": finalGeotagText,
       "Heard From": updatedHeard,
       "Status": "Pending Manual Verification"
     };
@@ -419,6 +422,7 @@ function handleBagSubmission(data) {
       return updateMap.hasOwnProperty(col) ? updateMap[col] : existingRowValues[idx];
     });
     sheet.getRange(existingRowNumber, 1, 1, headers.length).setValues([updatedRow]);
+    targetRowNumber = existingRowNumber;
   } else {
     const rowMap = {
       "Timestamp": now,
@@ -429,8 +433,8 @@ function handleBagSubmission(data) {
       "Email": email,
       "Bags Made": totalBags,
       "Daily Breakdown": todayBagsEntry,
-      "Photo Drive Link": "[" + todayLabel + "] " + fileUrl,
-      "Geotag": "[" + todayLabel + "] " + geotagLocation,
+      "Photo Drive Link": finalPhotoText,
+      "Geotag": finalGeotagText,
       "Heard From": heardFrom,
       "Status": "Pending Manual Verification"
     };
@@ -439,6 +443,15 @@ function handleBagSubmission(data) {
       return rowMap.hasOwnProperty(col) ? rowMap[col] : "";
     });
     sheet.appendRow(orderedRow);
+    targetRowNumber = sheet.getLastRow();
+  }
+
+  // Convert date-prefixed & multi-line Drive/Maps URLs into true clickable hyperlinks inside the cell
+  if (photoColIdx !== -1 && targetRowNumber > 1) {
+    applyClickableLinks(sheet.getRange(targetRowNumber, photoColIdx + 1), finalPhotoText);
+  }
+  if (geotagColIdx !== -1 && targetRowNumber > 1) {
+    applyClickableLinks(sheet.getRange(targetRowNumber, geotagColIdx + 1), finalGeotagText);
   }
 
   // Ensure numeric columns never inherit Date/Time formatting (e.g. 3 -> 02/01/1900)
@@ -485,6 +498,25 @@ function appendDateTaggedEntry(existingText, legacyDateLabel, currentDateLabel, 
     ? cleanExisting
     : ("[" + legacyDateLabel + "] " + cleanExisting);
   return normalizedExisting + "\n" + taggedNew;
+}
+
+function applyClickableLinks(range, cellText) {
+  const text = String(cellText || "");
+  if (!text) return;
+
+  const urlRegex = /https?:\/\/\S+/g;
+  const builder = SpreadsheetApp.newRichTextValue().setText(text);
+  let hasUrl = false;
+  let match;
+
+  while ((match = urlRegex.exec(text)) !== null) {
+    hasUrl = true;
+    builder.setLinkUrl(match.index, match.index + match[0].length, match[0]);
+  }
+
+  if (hasUrl) {
+    range.setRichTextValue(builder.build());
+  }
 }
 
 function getOrCreateUploadsFolder(folderName) {
