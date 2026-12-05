@@ -2810,7 +2810,10 @@
           copyTextSyncWithClipboard(linkedInText);
           if (linkedInDraftBox) linkedInDraftBox.removeAttribute("hidden");
         }
-        const shareUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(linkedInText)}`;
+        const targetShareUrl = currentCertVerifyUrl || window.location.href.split("?")[0].split("#")[0];
+        const shareUrl = isMobile
+          ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(targetShareUrl)}`
+          : `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(linkedInText)}`;
         window.open(shareUrl, "_blank", "noopener,noreferrer");
         prepareSharePng(isMobile).then((copiedImg) => {
           flashShareBtnLabel(
