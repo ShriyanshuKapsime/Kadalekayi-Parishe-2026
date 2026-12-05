@@ -2804,21 +2804,32 @@
       shareLinkedInBtn.addEventListener("click", () => {
         if (!currentCertData) return;
         const { linkedInText } = buildShareMessages(currentCertData, currentCertVerifyUrl);
+        const ua = navigator.userAgent || "";
+        const isAndroid = /Android/i.test(ua);
         const isMobile = isMobileBrowser();
-        // On mobile, the native LinkedIn app strips URL ?text= params; copy post text BEFORE opening LinkedIn so user can paste immediately
+        const webComposerUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(linkedInText)}`;
+
         if (isMobile) {
           copyTextSyncWithClipboard(linkedInText);
           if (linkedInDraftBox) linkedInDraftBox.removeAttribute("hidden");
         }
-        const targetShareUrl = currentCertVerifyUrl || window.location.href.split("?")[0].split("#")[0];
-        const shareUrl = isMobile
-          ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(targetShareUrl)}`
-          : `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(linkedInText)}`;
-        window.open(shareUrl, "_blank", "noopener,noreferrer");
+
+        if (isAndroid) {
+          // Android Chrome/Edge: hand off directly to native LinkedIn app composer with EXTRA_TEXT & web fallback
+          const intentUrl = "intent://#Intent;action=android.intent.action.SEND;type=text/plain;"
+            + "package=com.linkedin.android;"
+            + `S.android.intent.extra.TEXT=${encodeURIComponent(linkedInText)};`
+            + `S.browser_fallback_url=${encodeURIComponent(webComposerUrl)};end;`;
+          window.location.assign(intentUrl);
+        } else {
+          // Desktop & iOS: open Universal Link / web composer directly without forcing web-only login paths
+          window.open(webComposerUrl, "_blank", "noopener,noreferrer");
+        }
+
         prepareSharePng(isMobile).then((copiedImg) => {
           flashShareBtnLabel(
             shareLinkedInBtn,
-            isMobile ? "Text Copied • Paste" : (copiedImg ? "Copied PNG • Ctrl+V" : "PNG Saved • Attach"),
+            isMobile ? (isAndroid ? "Opened App • Text Ready" : "Text Copied • Paste") : (copiedImg ? "Copied PNG • Ctrl+V" : "PNG Saved • Attach"),
             "Share on LinkedIn"
           );
         });
